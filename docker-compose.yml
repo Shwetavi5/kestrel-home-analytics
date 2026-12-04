@@ -1,0 +1,36 @@
+name: kestrel
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      # Host port is configurable; the default avoids clashing with a local Postgres.
+      - "${POSTGRES_HOST_PORT:-55432}:5432"
+    volumes:
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  orders-generator:
+    build: ./generators
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      CHAOS_CONFIG: /config/chaos.yaml
+      RANDOM_SEED: ${RANDOM_SEED:-}
+    volumes:
+      - ./config:/config:ro
+    restart: unless-stopped
+
+volumes:
+  pgdata:

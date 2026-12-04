@@ -1,0 +1,34 @@
+# Controls how realistic (and messy) the simulated sources are.
+# Rates are per simulated day unless noted. Change a value, restart the container.
+
+orders_db:
+  history_start: "2025-06-01"      # backfill starts here, then runs in real time
+  orders_per_day: 3000
+  new_customers_per_day: 150
+  new_subscriptions_per_day: 40
+  order_cancel_rate: 0.02          # share of placed orders that never get paid
+  plan_change_daily_rate: 0.003    # share of active subscriptions changing plan per day
+  loyalty_change_daily_rate: 0.002
+  region_change_daily_rate: 0.0005
+  soft_delete_daily_rate: 0.0005
+  price_change_daily_rate: 0.01    # share of products repriced per day
+  base_churn_daily_rate: 0.003     # share of active subscriptions cancelling per day
+  # Planted signal: customers whose FIRST delivery was > 3 days late churn this much more.
+  late_first_delivery_churn_multiplier: 2.5
+  carriers:
+    ParcelPro:  { base_transit_days: 3, late_rate: 0.05 }
+    SwiftShip:  { base_transit_days: 2, late_rate: 0.25 }
+    EcoFreight: { base_transit_days: 5, late_rate: 0.10 }
+
+# Used from Part 2 onwards.
+payments_api:
+  error_rate_500: 0.02
+  rate_limit_per_min: 60
+  late_refund_max_days: 30
+  duplicate_page_rate: 0.01
+  schema_version: 1                # flip to 2 in week 3 to add payment_method_details
+
+events:
+  duplicate_rate: 0.01
+  late_arrival_max_hours: 72
+  malformed_rate: 0.005
